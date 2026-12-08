@@ -2,6 +2,7 @@
 """Write the one-shot TypeScript prompt formula to /output/entry.txt."""
 
 import os
+import sys
 
 FORMULA = """You are a senior TypeScript engineer. Build [APP] in one pass: stack [STACK], features [FEATURES]. No questions, no partial work — ship it complete.
 
@@ -25,7 +26,25 @@ def main() -> None:
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8") as f:
         f.write(FORMULA)
-    print(f"Wrote {path} ({len(FORMULA)} characters)")
+
+    # Validate the written entry before reporting success.
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            text = f.read()
+    except UnicodeDecodeError:
+        print(f"ERROR: {path} is not valid UTF-8", file=sys.stderr)
+        sys.exit(1)
+    count = len(text)
+    if not 1 <= count <= 1000:
+        print(
+            f"ERROR: {path} has {count} characters, expected 1-1000",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    if not text.strip():
+        print(f"ERROR: {path} is blank or whitespace-only", file=sys.stderr)
+        sys.exit(1)
+    print(f"Wrote {path} ({count} characters)")
 
 
 if __name__ == "__main__":
